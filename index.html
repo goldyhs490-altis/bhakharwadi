@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Good Night Bhagyashri Ji</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;1,700&family=Great+Vibes&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            /* Darker obsidian background */
+            background: radial-gradient(circle at center, #0a0510 0%, #020202 100%);
+            cursor: crosshair;
+        }
+
+        #ui-layer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+            width: 100%;
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 3.2rem;
+            letter-spacing: 5px;
+            margin: 0;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            animation: float 5s ease-in-out infinite;
+        }
+
+        p {
+            font-family: 'Great Vibes', cursive;
+            color: #ffb6c1;
+            font-size: 2.2rem;
+            margin-top: 15px;
+            text-shadow: 0 0 8px rgba(255, 182, 193, 0.5);
+            animation: float 5s ease-in-out infinite 0.5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        canvas { display: block; }
+    </style>
+</head>
+<body>
+
+    <div id="ui-layer">
+        <h1>Good Night, Bhagyashri Ji</h1>
+        <p>I Love You, Cutu ❤️</p>
+    </div>
+
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/18.6.4/tween.umd.js"></script>
+    
+    <!-- Post-processing for subtle glow -->
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/postprocessing/EffectComposer.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/postprocessing/RenderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/postprocessing/ShaderPass.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/shaders/CopyShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/shaders/LuminosityHighPassShader.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/js/postprocessing/UnrealBloomPass.js"></script>
+
+    <script>
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 2000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+
+        camera.position.z = 120;
+
+        // --- SUBTLE BLOOM SETTINGS ---
+        const renderScene = new THREE.RenderPass(scene, camera);
+        const bloomPass = new THREE.UnrealBloomPass(
+            new THREE.Vector2(window.innerWidth, window.innerHeight), 
+            0.5,  // Strength reduced from 1.2 to 0.5
+            0.5,  // Radius
+            0.8   // Threshold
+        );
+
+        const composer = new THREE.EffectComposer(renderer);
+        composer.addPass(renderScene);
+        composer.addPass(bloomPass);
+
+        /**
+         * DARK MATTER NEBULA (Faded Clouds)
+         */
+        const nebulaGeo = new THREE.SphereGeometry(600, 32, 32);
+        const nebulaMat = new THREE.ShaderMaterial({
+            uniforms: { time: { value: 0 } },
+            side: THREE.BackSide,
+            transparent: true,
+            vertexShader: `
+                varying vec2 vUv;
+                void main() {
+                    vUv = uv;
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                varying vec2 vUv;
+                uniform float time;
+                float noise(vec2 p) {
+                    return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+                }
+                void main() {
+                    float n = noise(vUv * 8.0 + time * 0.05);
+                    vec3 darkPurple = vec3(0.02, 0.0, 0.05);
+                    vec3 deepIndigo = vec3(0.0, 0.01, 0.05);
+                    vec3 finalColor = mix(darkPurple, deepIndigo, sin(vUv.y * 2.0 + time * 0.1));
+                    gl_FragColor = vec4(finalColor, 0.4); // Reduced opacity for less glow
+                }
+            `
+        });
+        const nebula = new THREE.Mesh(nebulaGeo, nebulaMat);
+        scene.add(nebula);
+
+        /**
+         * FINE SPIRAL GALAXY
+         */
+        const particlesCount = 50000;
+        const positions = new Float32Array(particlesCount * 3);
+        const colors = new Float32Array(particlesCount * 3);
+        const galaxyGeometry = new THREE.BufferGeometry();
+
+        for (let i = 0; i < particlesCount; i++) {
+            const i3 = i * 3;
+            const radius = Math.random() * 120;
+            const spinAngle = radius * 0.12;
+            const branchAngle = (i % 3) * ((Math.PI * 2) / 3);
+
+            positions[i3] = Math.cos(branchAngle + spinAngle) * radius + (Math.random() - 0.5) * 6;
+            positions[i3 + 1] = (Math.random() - 0.5) * 3;
+            positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + (Math.random() - 0.5) * 6;
+
+            const mixedColor = new THREE.Color();
+            const colorInside = new THREE.Color('#cca300'); // Slightly muted gold
+            const colorOutside = new THREE.Color('#008b8b'); // Muted cyan
+            mixedColor.lerpColors(colorInside, colorOutside, radius / 120);
+
+            colors[i3] = mixedColor.r;
+            colors[i3 + 1] = mixedColor.g;
+            colors[i3 + 2] = mixedColor.b;
+        }
+
+        galaxyGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        galaxyGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        
+        const galaxyMaterial = new THREE.PointsMaterial({
+            size: 0.08, // Smaller particles for a more refined look
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending
+        });
+        const galaxy = new THREE.Points(galaxyGeometry, galaxyMaterial);
+        galaxy.position.z = -40;
+        galaxy.rotation.x = Math.PI / 5;
+        scene.add(galaxy);
+
+        /**
+         * BLACK HOLE (More Dark & Subtle)
+         */
+        const bhGroup = new THREE.Group();
+        const blackSphere = new THREE.Mesh(
+            new THREE.SphereGeometry(6, 32, 32),
+            new THREE.MeshBasicMaterial({ color: 0x000000 })
+        );
+        bhGroup.add(blackSphere);
+
+        const diskGeo = new THREE.TorusGeometry(12, 0.8, 2, 100);
+        const diskMat = new THREE.MeshBasicMaterial({ 
+            color: 0xff8800, 
+            transparent: true, 
+            opacity: 0.3, // Lower disk opacity
+            side: THREE.DoubleSide 
+        });
+        const disk = new THREE.Mesh(diskGeo, diskMat);
+        disk.rotation.x = Math.PI / 2.1;
+        bhGroup.add(disk);
+
+        bhGroup.position.set(-40, 15, -100);
+        scene.add(bhGroup);
+
+        /**
+         * THE MOON (Natural Glow)
+         */
+        const moonGeo = new THREE.SphereGeometry(10, 64, 64);
+        const moonMat = new THREE.MeshStandardMaterial({
+            color: 0xeeeeee,
+            roughness: 0.9,
+            metalness: 0.1
+        });
+        const moon = new THREE.Mesh(moonGeo, moonMat);
+        moon.position.set(70, 25, -50);
+        scene.add(moon);
+
+        const moonLight = new THREE.PointLight(0xffffff, 0.8, 150); // Muted light
+        moonLight.position.set(60, 25, -30);
+        scene.add(moonLight);
+
+        /**
+         * HEART BURST INTERACTION
+         */
+        const heartShape = new THREE.Shape();
+        heartShape.moveTo(0, 0);
+        heartShape.bezierCurveTo(0, 0.5, 0.5, 1, 1, 1);
+        heartShape.bezierCurveTo(2, 1, 2, 0, 1, -1);
+        heartShape.lineTo(0, -2);
+        heartShape.lineTo(-1, -1);
+        heartShape.bezierCurveTo(-2, 0, -2, 1, -1, 1);
+        heartShape.bezierCurveTo(-0.5, 1, 0, 0.5, 0, 0);
+
+        function createHeartBurst(x, y) {
+            const group = new THREE.Group();
+            for (let i = 0; i < 15; i++) {
+                const geometry = new THREE.ShapeGeometry(heartShape);
+                const material = new THREE.MeshBasicMaterial({ 
+                    color: 0xff1493, 
+                    transparent: true,
+                    opacity: 0.8,
+                    side: THREE.DoubleSide 
+                });
+                const heart = new THREE.Mesh(geometry, material);
+                
+                const vector = new THREE.Vector3((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1, 0.5);
+                vector.unproject(camera);
+                const dir = vector.sub(camera.position).normalize();
+                const distance = -camera.position.z / dir.z;
+                const pos = camera.position.clone().add(dir.multiplyScalar(distance));
+                
+                heart.position.copy(pos);
+                heart.scale.set(0.08, 0.08, 0.08);
+                heart.rotation.z = Math.PI;
+
+                new TWEEN.Tween(heart.position)
+                    .to({ 
+                        x: heart.position.x + (Math.random() - 0.5) * 30, 
+                        y: heart.position.y + (Math.random() - 0.5) * 30, 
+                        z: heart.position.z + (Math.random() - 0.5) * 30 
+                    }, 1500)
+                    .easing(TWEEN.Easing.Quadratic.Out)
+                    .start();
+
+                new TWEEN.Tween(heart.material)
+                    .to({ opacity: 0 }, 1500)
+                    .onComplete(() => scene.remove(group))
+                    .start();
+
+                group.add(heart);
+            }
+            scene.add(group);
+        }
+
+        /**
+         * LOOP & PARALLAX
+         */
+        let mouseX = 0, mouseY = 0;
+        window.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) / 150;
+            mouseY = (e.clientY - window.innerHeight / 2) / 150;
+        });
+
+        window.addEventListener('mousedown', (e) => createHeartBurst(e.clientX, e.clientY));
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = clock.getElapsedTime();
+
+            camera.position.x += (mouseX - camera.position.x) * 0.03;
+            camera.position.y += (-mouseY - camera.position.y) * 0.03;
+            camera.lookAt(0, 0, -50);
+
+            galaxy.rotation.z += 0.0005;
+            bhGroup.rotation.y += 0.003;
+            moon.rotation.y += 0.001;
+            nebulaMat.uniforms.time.value = delta;
+
+            TWEEN.update();
+            composer.render();
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        animate();
+    </script>
+</body>
+</html>
